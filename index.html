@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>活動問答平台｜中台禪寺</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a84c; --gold-light: #e8d5a0; --gold-dark: #8a6c28;
+  --ink: #1a1410; --ink-mid: #3d3228; --ink-light: #6b5c4a;
+  --parchment: #faf6ef; --parchment-dark: #f0e8d8;
+  --white: #ffffff; --green-accent: #2e6b4f;
+  --radius: 4px; --shadow: 0 2px 16px rgba(26,20,16,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans TC', sans-serif; background: var(--parchment); color: var(--ink); min-height: 100vh; font-size: 15px; line-height: 1.7; }
+header { background: var(--ink); padding: 20px 24px 16px; text-align: center; border-bottom: 2px solid var(--gold); }
+header h1 { font-family: 'Noto Serif TC', serif; font-size: 22px; color: var(--gold); letter-spacing: 4px; font-weight: 700; }
+header p { font-size: 12px; color: var(--gold-light); letter-spacing: 2px; margin-top: 4px; opacity: 0.75; }
+#breadcrumb { background: var(--parchment-dark); border-bottom: 1px solid var(--gold-light); padding: 10px 20px; font-size: 13px; color: var(--ink-light); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#breadcrumb span { cursor: pointer; }
+#breadcrumb span:hover { color: var(--gold-dark); text-decoration: underline; }
+#breadcrumb .sep { color: var(--gold); }
+#breadcrumb .current { color: var(--ink-mid); font-weight: 500; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+.section-title { font-family: 'Noto Serif TC', serif; font-size: 18px; color: var(--ink); letter-spacing: 2px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--gold-light); display: flex; align-items: center; gap: 10px; }
+.section-title::before { content: ''; display: inline-block; width: 4px; height: 20px; background: var(--gold); border-radius: 2px; }
+.activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.activity-card { background: var(--white); border: 1px solid var(--gold-light); border-radius: var(--radius); padding: 20px 16px; cursor: pointer; transition: all 0.2s; text-align: center; }
+.activity-card:hover { border-color: var(--gold); background: var(--parchment); transform: translateY(-2px); box-shadow: var(--shadow); }
+.activity-card .icon { font-size: 28px; margin-bottom: 10px; display: block; }
+.activity-card .name { font-family: 'Noto Serif TC', serif; font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: 1px; }
+.activity-card .desc { font-size: 12px; color: var(--ink-light); margin-top: 6px; }
+.category-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.cat-pill { background: var(--white); border: 1px solid var(--gold-light); border-radius: 20px; padding: 7px 18px; font-size: 14px; color: var(--ink-mid); cursor: pointer; transition: all 0.2s; }
+.cat-pill:hover, .cat-pill.active { background: var(--gold); border-color: var(--gold); color: var(--white); }
+.form-card { background: var(--white); border: 1px solid var(--gold-light); border-radius: var(--radius); padding: 24px; margin-bottom: 28px; }
+.form-row { margin-bottom: 16px; }
+.form-row label { display: block; font-size: 13px; color: var(--ink-light); margin-bottom: 6px; letter-spacing: 1px; }
+.form-row input, .form-row textarea { width: 100%; border: 1px solid var(--parchment-dark); border-radius: var(--radius); padding: 9px 12px; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; color: var(--ink); background: var(--parchment); transition: border 0.2s; outline: none; }
+.form-row input:focus, .form-row textarea:focus { border-color: var(--gold); background: var(--white); }
+.form-row textarea { resize: vertical; min-height: 90px; }
+.form-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.btn { display: inline-block; padding: 10px 24px; border-radius: var(--radius); font-family: 'Noto Sans TC', sans-serif; font-size: 14px; cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 1px; }
+.btn-primary { background: var(--ink); color: var(--gold); border: 1px solid var(--gold); }
+.btn-primary:hover { background: var(--gold-dark); color: var(--white); }
+.btn-secondary { background: transparent; color: var(--ink-light); border: 1px solid var(--parchment-dark); }
+.btn-secondary:hover { border-color: var(--gold-light); color: var(--ink); }
+.btn-gold { background: var(--gold); color: var(--white); border: 1px solid var(--gold-dark); }
+.btn-gold:hover { background: var(--gold-dark); }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.qa-list { display: flex; flex-direction: column; gap: 14px; }
+.qa-card { background: var(--white); border: 1px solid var(--parchment-dark); border-radius: var(--radius); overflow: hidden; }
+.qa-question { padding: 16px 18px; border-left: 3px solid var(--gold); }
+.qa-meta { font-size: 12px; color: var(--ink-light); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.qa-meta .tag { background: var(--parchment-dark); padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+.qa-meta .tag.answered { background: #e8f4ed; color: var(--green-accent); }
+.qa-meta .tag.pending { background: #fdf3e3; color: #8a5a00; }
+.qa-question-text { font-size: 15px; color: var(--ink); font-weight: 500; }
+.qa-asker { font-size: 12px; color: var(--ink-light); margin-top: 4px; }
+.qa-answer { padding: 14px 18px; background: var(--parchment); border-top: 1px solid var(--parchment-dark); border-left: 3px solid var(--green-accent); }
+.qa-answer-label { font-size: 12px; color: var(--green-accent); font-weight: 500; margin-bottom: 4px; }
+.qa-answer-text { font-size: 14px; color: var(--ink-mid); }
+.qa-answer-meta { font-size: 11px; color: var(--ink-light); margin-top: 4px; }
+.qa-no-answer { padding: 12px 18px; background: var(--parchment); border-top: 1px solid var(--parchment-dark); font-size: 13px; color: var(--ink-light); font-style: italic; }
+.admin-answer-form { padding: 14px 18px; background: #faf8f2; border-top: 1px dashed var(--gold-light); }
+.admin-answer-form textarea { width: 100%; border: 1px solid var(--gold-light); border-radius: var(--radius); padding: 8px 10px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; min-height: 70px; resize: vertical; background: var(--white); outline: none; }
+#admin-bar { background: var(--ink-mid); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#admin-bar .admin-info { font-size: 13px; color: var(--gold-light); }
+#admin-bar .admin-name { color: var(--gold); font-weight: 500; }
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-bar select { border: 1px solid var(--gold-light); border-radius: 20px; padding: 6px 14px; font-size: 13px; background: var(--white); color: var(--ink); outline: none; cursor: pointer; }
+.loading-msg, .empty-msg { text-align: center; padding: 40px; color: var(--ink-light); font-size: 14px; }
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: var(--gold-light); padding: 12px 24px; border-radius: 24px; border: 1px solid var(--gold); font-size: 14px; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.modal-overlay { position: fixed; inset: 0; background: rgba(26,20,16,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+.modal-box { background: var(--white); border: 1px solid var(--gold); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 380px; }
+.modal-title { font-family: 'Noto Serif TC', serif; font-size: 17px; color: var(--ink); margin-bottom: 20px; letter-spacing: 2px; }
+@media (max-width: 500px) { .form-inline { grid-template-columns: 1fr; } .activity-grid { grid-template-columns: 1fr 1fr; } header h1 { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>活動問答平台</h1>
+  <p>中台禪寺護法會活動系列</p>
+</header>
+<div id="admin-bar" style="display:none">
+  <span class="admin-info">管理員模式：<span class="admin-name" id="admin-name-display"></span></span>
+  <button class="btn btn-secondary btn-sm" onclick="adminLogout()">登出</button>
+</div>
+<div id="breadcrumb"><span onclick="goHome()">首頁</span></div>
+<main id="main-content"></main>
+<div id="toast"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxX4d18-dehm_H8GbxQQw8afcVJgMcnbCu6nSOiFWHg81yNvcTHaU_yQgHENHEZYtmfCQ/exec';
+
+const ACTIVITIES = [
+  { id: 'expo', name: '護法會博覽會', icon: '🏛', desc: '9/12～13', categories: ['參觀資訊', '設攤及座談會', '挑戰賽'] },
+  { id: 'website', name: '主題網站', icon: '🌐', desc: '線上活動', categories: ['積分與結緣品', '花絮上傳問題', '精舍後台設定'] },
+  { id: 'exhibition', name: '精舍聯展', icon: '🎨', desc: '自由提問', categories: [] },
+  { id: 'creative', name: '創意進場', icon: '✨', desc: '自由提問', categories: [] }
+];
+
+let state = { page:'home', activity:null, category:null, admin:null, filterActivity:'全部', filterStatus:'全部', templeInput:'', askerInput:'' };
+
+async function api(params) {
+  try {
+    const url = API + '?' + new URLSearchParams(params).toString();
+    const res = await fetch(url);
+    const data = await res.json();
+    return data;
+  } catch(e) {
+    console.error('API error:', e);
+    return { success: false };
+  }
+}
+
+function goHome() { state.page='home'; state.activity=null; state.category=null; renderBreadcrumb(); renderPage(); }
+function goActivity(actId) { state.activity=ACTIVITIES.find(a=>a.id===actId); state.category=null; state.page=state.admin?'admin':'activity'; renderBreadcrumb(); renderPage(); }
+function goCategory(cat) { state.category=cat; state.page='questions'; renderBreadcrumb(); renderPage(); }
+
+function renderBreadcrumb() {
+  let html=`<span onclick="goHome()">首頁</span>`;
+  if(state.activity) html+=`<span class="sep">›</span><span onclick="goActivity('${state.activity.id}')">${state.activity.name}</span>`;
+  if(state.category) html+=`<span class="sep">›</span><span class="current">${state.category}</span>`;
+  document.getElementById('breadcrumb').innerHTML=html;
+}
+
+function renderPage() {
+  if(state.page==='home') renderHome();
+  else if(state.page==='activity') renderActivity();
+  else if(state.page==='questions') renderQuestions();
+  else if(state.page==='admin') renderAdminHome();
+}
+
+function renderHome() {
+  document.getElementById('main-content').innerHTML=`
+    <div class="section-title">請選擇活動</div>
+    <div class="activity-grid">
+      ${ACTIVITIES.map(a=>`<div class="activity-card" onclick="goActivity('${a.id}')"><span class="icon">${a.icon}</span><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div>`).join('')}
+    </div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn btn-secondary btn-sm" onclick="showAdminLogin()">工作人員登入</button>
+    </div>`;
+}
+
+function renderActivity() {
+  const act=state.activity;
+  if(act.categories.length===0){ state.category='（無分類）'; goCategory('（無分類）'); return; }
+  document.getElementById('main-content').innerHTML=`
+    <div class="section-title">請選擇問題類別</div>
+    <div class="category-list">
+      ${act.categories.map(c=>`<div class="cat-pill" onclick="goCategory('${c}')">${c}</div>`).join('')}
+      <div class="cat-pill" onclick="goCategory('全部瀏覽')">📋 瀏覽所有問答</div>
+    </div>`;
+}
+
+async function renderQuestions() {
+  const act=state.activity; const cat=state.category;
+  const isBrowse=cat==='全部瀏覽';
+  const m=document.getElementById('main-content');
+  m.innerHTML=`
+    <div class="section-title">${isBrowse?'所有問答':cat}</div>
+    ${isBrowse?'':`
+    <div class="form-card">
+      <div style="font-size:13px;color:var(--ink-light);margin-bottom:14px">提出新問題</div>
+      <div class="form-inline">
+        <div class="form-row"><label>精舍名稱</label><input type="text" id="inp-temple" placeholder="例：台中精舍" value="${state.templeInput}"></div>
+        <div class="form-row"><label>提問者姓名</label><input type="text" id="inp-asker" placeholder="您的法名或姓名" value="${state.askerInput}"></div>
+      </div>
+      ${act.categories.length===0?`<div class="form-row"><label>標籤（選填）</label><input type="text" id="inp-tag" placeholder="簡單描述問題性質"></div>`:''}
+      <div class="form-row"><label>問題內容</label><textarea id="inp-question" placeholder="請詳細描述您的問題…"></textarea></div>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitQuestion()">送出問題</button>
+    </div>`}
+    <div class="section-title" style="margin-top:${isBrowse?'0':'28px'}">問答紀錄</div>
+    <div id="qa-area"><div class="loading-msg">載入中…</div></div>`;
+  const result = await api({ action:'getQuestions', activity:act.name, category:isBrowse?'全部':cat });
+  const qs = result && result.data ? result.data : [];
+  const area = document.getElementById('qa-area');
+  if(area) area.innerHTML = qs.length
+    ? `<div class="qa-list">${qs.map(q=>renderQACard(q,false)).join('')}</div>`
+    : '<div class="empty-msg">目前尚無問答紀錄</div>';
+}
+
+function renderQACard(q,isAdmin) {
+  const hasAnswer=q.answer&&q.answer.trim();
+  const statusTag=hasAnswer?`<span class="tag answered">已回答</span>`:`<span class="tag pending">待回答</span>`;
+  const catTag=q.category&&q.category!=='（無分類）'?`<span class="tag">${q.category}</span>`:'';
+  const actTag=isAdmin?`<span class="tag">${q.activity}</span>`:'';
+  const answerHtml=hasAnswer
+    ?`<div class="qa-answer"><div class="qa-answer-label">工作人員回覆</div><div class="qa-answer-text">${esc(q.answer)}</div><div class="qa-answer-meta">${q.answeredAt}</div></div>`
+    :isAdmin
+      ?`<div class="admin-answer-form"><textarea id="ans-${q.id}" placeholder="輸入回答…"></textarea><div style="margin-top:8px"><button class="btn btn-gold btn-sm" onclick="submitAnswer(${q.id})">送出回答</button></div></div>`
+      :`<div class="qa-no-answer">工作人員尚未回覆，請稍候</div>`;
+  return `<div class="qa-card"><div class="qa-question"><div class="qa-meta">${statusTag}${catTag}${actTag}<span>${q.timestamp}</span></div><div class="qa-question-text">${esc(q.question)}</div><div class="qa-asker">${esc(q.temple)} · ${esc(q.asker)}</div></div>${answerHtml}</div>`;
+}
+
+async function submitQuestion() {
+  const temple=document.getElementById('inp-temple')?.value.trim();
+  const asker=document.getElementById('inp-asker')?.value.trim();
+  const question=document.getElementById('inp-question')?.value.trim();
+  const tagEl=document.getElementById('inp-tag');
+  const tag=tagEl?tagEl.value.trim():'';
+  if(!temple){showToast('請填寫精舍名稱');return;}
+  if(!asker){showToast('請填寫提問者姓名');return;}
+  if(!question){showToast('請填寫問題內容');return;}
+  state.templeInput=temple; state.askerInput=asker;
+  const cat=tag?`（${tag}）`:state.category;
+  const btn=document.getElementById('submit-btn');
+  if(btn){btn.disabled=true;btn.textContent='送出中…';}
+  const r = await api({ action:'submitQuestion', activity:state.activity.name, category:cat, temple, asker, question });
+  if(r&&r.success){
+    showToast('問題已送出，工作人員將盡快回覆');
+    document.getElementById('inp-question').value='';
+    if(tagEl)tagEl.value='';
+    if(btn){btn.disabled=false;btn.textContent='送出問題';}
+    setTimeout(()=>renderQuestions(),1500);
+  } else {
+    showToast('送出失敗，請稍後再試');
+    if(btn){btn.disabled=false;btn.textContent='送出問題';}
+  }
+}
+
+function showAdminLogin() {
+  const o=document.createElement('div'); o.className='modal-overlay'; o.id='login-modal';
+  o.innerHTML=`<div class="modal-box"><div class="modal-title">工作人員登入</div>
+    <div class="form-row"><label>帳號</label><input type="text" id="login-user" placeholder="管理員帳號"></div>
+    <div class="form-row"><label>密碼</label><input type="password" id="login-pass" placeholder="密碼" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary" onclick="doAdminLogin()">登入</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('login-modal').remove()">取消</button>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+  setTimeout(()=>document.getElementById('login-user').focus(),100);
+}
+
+async function doAdminLogin() {
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  if(!u||!p){showToast('請輸入帳號與密碼');return;}
+  const r = await api({ action:'adminLogin', username:u, password:p });
+  if(r&&r.success){
+    state.admin={username:u,password:p};
+    document.getElementById('admin-bar').style.display='flex';
+    document.getElementById('admin-name-display').textContent=u;
+    document.getElementById('login-modal').remove();
+    showToast('登入成功，歡迎 '+u);
+    renderAdminHome();
+  } else { showToast('帳號或密碼錯誤'); }
+}
+
+function adminLogout(){ state.admin=null; document.getElementById('admin-bar').style.display='none'; goHome(); }
+
+async function renderAdminHome(){
+  state.page='admin'; renderBreadcrumb();
+  document.getElementById('main-content').innerHTML=`
+    <div class="section-title">管理員後台</div>
+    <div class="filter-bar">
+      <select onchange="state.filterActivity=this.value;loadAdminQ()">
+        <option value="全部">所有活動</option>
+        ${ACTIVITIES.map(a=>`<option value="${a.name}">${a.name}</option>`).join('')}
+      </select>
+      <select onchange="state.filterStatus=this.value;loadAdminQ()">
+        <option value="全部">全部狀態</option>
+        <option value="待回答">待回答</option>
+        <option value="已回答">已回答</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="loadAdminQ()">重新整理</button>
+    </div>
+    <div id="admin-qa-area"><div class="loading-msg">載入中…</div></div>`;
+  loadAdminQ();
+}
+
+async function loadAdminQ(){
+  const area=document.getElementById('admin-qa-area');
+  if(!area)return;
+  area.innerHTML='<div class="loading-msg">載入中…</div>';
+  const r = await api({ action:'getQuestions', activity:'全部', category:'全部' });
+  let qs=r&&r.data?r.data:[];
+  if(state.filterActivity!=='全部')qs=qs.filter(q=>q.activity===state.filterActivity);
+  if(state.filterStatus!=='全部')qs=qs.filter(q=>q.status===state.filterStatus);
+  area.innerHTML=qs.length
+    ?`<div style="font-size:13px;color:var(--ink-light);margin-bottom:12px">共 ${qs.length} 則問題</div><div class="qa-list">${qs.map(q=>renderQACard(q,true)).join('')}</div>`
+    :'<div class="empty-msg">目前沒有符合的問題</div>';
+}
+
+async function submitAnswer(rowId){
+  const ta=document.getElementById('ans-'+rowId);
+  if(!ta)return;
+  const ans=ta.value.trim();
+  if(!ans){showToast('請輸入回答內容');return;}
+  const r = await api({ action:'answerQuestion', id:rowId, answer:ans, username:state.admin.username, password:state.admin.password });
+  if(r&&r.success){showToast('回答已儲存');loadAdminQ();}
+  else{showToast('儲存失敗，請稍後再試');}
+}
+
+function esc(str){ if(!str)return''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+
+renderPage();
+</script>
+</body>
+</html>
